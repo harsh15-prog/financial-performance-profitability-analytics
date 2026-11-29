@@ -5,7 +5,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from requests.exceptions import ConnectionError
 
+from simulators import finance
 from simulators.finance import simulate
 from simulators.generate import chunks, financial_groups, master_data
 from simulators.sheets import SheetWriter, row_data, setup
@@ -107,3 +109,19 @@ def test_dry_run_and_daily_overlap_guard():
     with pytest.raises(ValueError, match="existing historical seed window"):
         simulate(args, writer)
     writer.publish.assert_not_called()
+
+
+def test_transient_connection_restarts_with_a_new_sheet_writer(monkeypatch):
+    first_book, second_book = object(), object()
+    connect = Mock(side_effect=[first_book, second_book])
+    make_writer = Mock(side_effect=[ConnectionError("connection dropped"), Mock()])
+    simulate = Mock(return_value={"new_data_batches": 0})
+    sleep = Mock()
+    monkeypatch.setattr(finance, "connect", connect)
+    monkeypatch.setattr(finance, "SheetWriter", make_writer)
+    monkeypatch.setattr(finance, "simulate", simulate)
+    monkeypatch.setattr(finance, "sleep", sleep)
+    args = SimpleNamespace(mode="history", dry_run=False)
+    assert finance.execute_with_retry(args) == {"new_data_batches": 0}
+    assert [invocation.args[0] for invocation in make_writer.call_args_list] == [first_book, second_book]
+    sleep.assert_called_once_with(3)

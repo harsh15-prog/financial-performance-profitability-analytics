@@ -2,13 +2,15 @@
 
 import argparse
 import json
+import sys
 from calendar import monthrange
 from collections import Counter
 from datetime import date, datetime, timedelta
+from time import sleep
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
-from google.auth.exceptions import GoogleAuthError
+from google.auth.exceptions import GoogleAuthError, TransportError
 from gspread.exceptions import APIError, SpreadsheetNotFound
 from requests.exceptions import RequestException
 
@@ -113,14 +115,31 @@ def simulate(args, writer=None):
             "generated_rows": dict(sorted(counts.items()))}
 
 
+def execute(args):
+    if args.mode == "setup":
+        return {"tabs_created": setup(connect())}
+    return simulate(args, None if args.dry_run else SheetWriter(connect()))
+
+
+def execute_with_retry(args):
+    for attempt in range(1, 9):
+        try:
+            return execute(args)
+        except (APIError, RequestException, TransportError) as error:
+            if isinstance(error, APIError) and error.response.status_code not in (429, 500, 502, 503, 504):
+                raise
+            if attempt == 8:
+                raise
+            delay = min(30, 3 * attempt)
+            print(f"Temporary Sheets connection error. Rechecking batch markers in {delay}s.", file=sys.stderr)
+            sleep(delay)
+
+
 def main():
     load_dotenv()
     args = arguments()
     try:
-        if args.mode == "setup":
-            print(json.dumps({"tabs_created": setup(connect())}))
-        else:
-            print(json.dumps(simulate(args, None if args.dry_run else SheetWriter(connect())), indent=2))
+        print(json.dumps(execute_with_retry(args), indent=2))
     except (ValueError, GoogleAuthError, APIError, SpreadsheetNotFound, RequestException) as error:
         raise SystemExit(f"Finance simulator: {error}") from error
 

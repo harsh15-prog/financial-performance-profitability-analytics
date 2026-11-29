@@ -28,8 +28,15 @@ python -m venv .venv
 
 The initial setup creates 11 source tabs and one hidden simulation ledger. Check for 30 revenue lines, 15 expense lines and 394 total source rows, excluding headers and the ledger. The repeat command should report `new_data_batches: 0`. The smoke test needs its own workbook because each workbook reserves one historical seed window. Once the live test passes, create a separate private workbook with the same title for the full 24-month seed and set `FINANCE_SHEET_ID` to that workbook's ID.
 
+The verified full-history run used the following commands and seeded November 2024 through October 2026.
+
+```powershell
+.\.venv\Scripts\python.exe -m simulators.finance setup
+.\.venv\Scripts\python.exe -m simulators.finance history --end-month 2026-10 --months 24 --revenue-lines 50000 --expense-lines 25000
+```
+
 ## Scheduling and retries
 
 - The repository workflow supports manual dispatch and a proposed daily 07:07 Kolkata schedule. Add repository Actions secrets `FINANCE_SHEET_ID` and `FINANCE_SIMULATOR_CREDENTIALS_JSON` after the smoke test and production setup. Set repository variable `FINANCE_SIMULATION_ENABLED` to `true` when ready. The manual date input is optional. [GitHub Actions secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions)
 - For a CLI daily run, use `python -m simulators.finance daily --date YYYY-MM-DD --revenue-lines 90 --expense-lines 38`. The default business date is yesterday in Kolkata. Current-day activity represents a partial business day when run before close.
-- Reuse the same date or historical window, counts and seed when retrying. Each write batch contains complete document groups and records its signature in the same Sheets request. If a response times out, rerun the same command so it can read the committed batch markers. Keep the hidden ledger and its named ranges. Schedule one simulator writer per workbook. [Atomic Sheets batch requests](https://developers.google.com/workspace/sheets/api/limits)
+- Reuse the same date or historical window, counts and seed when retrying. Each write batch contains complete document groups and records its signature in the same Sheets request. The CLI reconnects after temporary errors and reads the committed markers again. After the retry limit, rerun the same command to resume. Keep the hidden ledger and its named ranges. Schedule one simulator writer per workbook. [Atomic Sheets batch requests](https://developers.google.com/workspace/sheets/api/limits)
