@@ -80,8 +80,8 @@ def setup(book):
     if not missing:
         return 0
     requests = [{"updateSpreadsheetProperties": {
-        "properties": {"locale": "en_IN", "timeZone": "Asia/Kolkata"},
-        "fields": "locale,timeZone",
+        "properties": {"timeZone": "Asia/Kolkata"},
+        "fields": "timeZone",
     }}]
     # Explicit sheet IDs let each tab and header be created in one atomic request.
     available = (value for value in range(1, 2_147_483_647) if value not in sheet_ids.values())
