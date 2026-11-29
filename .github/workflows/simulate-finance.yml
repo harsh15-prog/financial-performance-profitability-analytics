@@ -1,0 +1,48 @@
+name: Simulate finance activity
+
+on:
+  workflow_dispatch:
+    inputs:
+      business_date:
+        description: Business date in YYYY-MM-DD. Defaults to yesterday in Kolkata.
+        type: string
+        required: false
+  schedule:
+    - cron: '37 1 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finance-sheet-simulator
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    if: github.event_name == 'workflow_dispatch' || vars.FINANCE_SIMULATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FINANCE_SHEET_ID: ${{ secrets.FINANCE_SHEET_ID }}
+      SIMULATOR_CREDENTIALS_JSON: ${{ secrets.FINANCE_SIMULATOR_CREDENTIALS_JSON }}
+      BUSINESS_DATE: ${{ inputs.business_date }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Publish daily simulation
+        shell: bash
+        run: |
+          test -n "$FINANCE_SHEET_ID"
+          test -n "$SIMULATOR_CREDENTIALS_JSON"
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/finance-simulator-credentials.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$SIMULATOR_CREDENTIALS_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          unset SIMULATOR_CREDENTIALS_JSON
+          args=()
+          if [[ -n "$BUSINESS_DATE" ]]; then args+=(--date "$BUSINESS_DATE"); fi
+          python -m simulators.finance daily "${args[@]}"
