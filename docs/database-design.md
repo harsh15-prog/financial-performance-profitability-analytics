@@ -22,7 +22,7 @@ erDiagram
 
 - A settlement references exactly one of the two document types. Revenue and expense lines also carry the branch for analytical grouping. A combined foreign key verifies it matches the document branch.
 - Primary keys identify the same source row across updates. Constraints validate dates, amounts, controlled values and uniqueness, including targets whose scope has empty fields. SQL computes net revenue and direct cost from the submitted line inputs. Indexes support date filtering, lookups by document and effective-date settlement queries.
-- The planned `pipeline` schema will hold run records, staging, row fingerprints, rejection details and the latest successful publish marker. Reporting queries will read committed finance data. The ETL phase will define and verify the publish transaction and retry behavior.
+- The `pipeline` schema holds run records, rejection details, pending deletion checks and the latest successful publish marker. Validation stages source data in memory and compares normalized rows with the committed finance state. Reporting queries can use the committed finance data and the last successful publish marker. [ETL publication rules](etl-setup.md)
 
 ## Review fixture
 
