@@ -17,6 +17,7 @@ The verified Google Sheets finance source is connected to a local PostgreSQL pre
 - Loaded the full Google Sheets dataset into persistent local preview storage. Applied the analytics views and checked KPI totals against source finance tables.
 - Implemented the eight Streamlit pages, date and organization filters, refresh status, and Excel downloads. Exercised all pages and filters and verified the fully rendered browser chart, navigation and workbook download.
 - Generated daily, weekly and monthly Excel snapshots. Verified their selected-period totals against SQL and checked all report tabs and the summary chart. [KPI definitions and findings](docs/finance-analysis.md)
+- Prepared the GitHub release README and screenshot, managed database role grants, Streamlit deployment instructions and Excel report artifacts in the refresh workflow. Tested the migrations and access grants against a fresh local PostgreSQL runtime. [Release instructions](docs/release.md)
 
 ## Pending
 
@@ -25,4 +26,4 @@ The verified Google Sheets finance source is connected to a local PostgreSQL pre
 
 ## Next step
 
-Review the running local dashboard and report downloads. After approval, finish deployment and scheduled-refresh verification. [Dashboard setup](docs/dashboard-setup.md)
+Connect the GitHub and hosted PostgreSQL accounts to finish the approved release. Configure Streamlit, then verify the hosted app and scheduled refresh. [Release instructions](docs/release.md)

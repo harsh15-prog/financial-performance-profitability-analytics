@@ -20,6 +20,7 @@ jobs:
     env:
       FINANCE_SHEET_ID: ${{ secrets.FINANCE_SHEET_ID }}
       FINANCE_DATABASE_URL: ${{ secrets.FINANCE_DATABASE_URL }}
+      FINANCE_DASHBOARD_DATABASE_URL: ${{ secrets.FINANCE_DASHBOARD_DATABASE_URL }}
       ETL_CREDENTIALS_JSON: ${{ secrets.FINANCE_ETL_CREDENTIALS_JSON }}
     steps:
       - uses: actions/checkout@v4
@@ -40,3 +41,19 @@ jobs:
           printf '%s' "$ETL_CREDENTIALS_JSON" > "$FINANCE_ETL_GOOGLE_CREDENTIALS"
           unset ETL_CREDENTIALS_JSON
           python -m pipelines.finance
+      - name: Build Excel reports from the published snapshot
+        shell: bash
+        run: |
+          test -n "$FINANCE_DASHBOARD_DATABASE_URL"
+          mkdir -p "$RUNNER_TEMP/finance-reports"
+          for period in Daily Weekly Monthly; do
+            filename="asterfield-${period,,}.xlsx"
+            python -m reports.finance --period "$period" --output "$RUNNER_TEMP/finance-reports/$filename"
+          done
+      - name: Retain management reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: finance-management-reports
+          path: ${{ runner.temp }}/finance-reports/*.xlsx
+          retention-days: 7
+          if-no-files-found: error
