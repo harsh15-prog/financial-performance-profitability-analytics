@@ -1,6 +1,6 @@
 # Finance project status
 
-The design, source contract and ETL development phase are approved. The private Google Sheets source contains the verified 24-month historical seed. ETL is implemented and tested against temporary PostgreSQL. Its hosted verification awaits the Supabase connection.
+The verified Google Sheets finance source is connected to a local PostgreSQL preview. The eight-page Streamlit dashboard and Excel reports are ready for local review.
 
 ## Completed
 
@@ -14,12 +14,15 @@ The design, source contract and ETL development phase are approved. The private 
 - Recovered from Google Sheets connection interruptions by reopening the workbook and resuming from its committed batch markers. The simulator CLI now retries temporary connection failures and rechecks those markers. Five local simulator tests passed.
 - Verified the live Google Sheets to temporary PostgreSQL path with all 179,834 source rows. The first run inserted all rows with zero rejects, and replaying the same source snapshot produced zero finance inserts, updates or deletes. SQL confirmed 50,000 revenue lines and 25,000 expense lines and the latest-success marker.
 - Passed 11 simulator and ETL tests with temporary PostgreSQL. Coverage includes duplicates, missing and invalid values, broken keys, mismatched document totals, two-scan deletion, connection failure, interrupted runs, publication rollback, and successful replay.
+- Loaded the full Google Sheets dataset into persistent local preview storage. Applied the analytics views and checked KPI totals against source finance tables.
+- Implemented the eight Streamlit pages, date and organization filters, refresh status, and Excel downloads. Exercised all pages and filters and verified the fully rendered browser chart, navigation and workbook download.
+- Generated daily, weekly and monthly Excel snapshots. Verified their selected-period totals against SQL and checked all report tabs and the summary chart. [KPI definitions and findings](docs/finance-analysis.md)
 
 ## Pending
 
-- Supabase migration and first hosted ETL run are pending. The GitHub schedule remains disabled until explicitly configured.
-- ETL, business analysis, dashboard, reporting, tests at full volume and deployment follow in their respective phases.
+- Public deployment, hosted database verification, scheduled refresh and scheduled report delivery are pending.
+- Finish release checks, final screenshots and handover before starting Project 2.
 
 ## Next step
 
-Configure the Supabase finance project connection, apply the two migrations and verify an initial hosted ETL run and replay before closing the pipeline phase. [ETL setup](docs/etl-setup.md)
+Review the running local dashboard and report downloads. After approval, finish deployment and scheduled-refresh verification. [Dashboard setup](docs/dashboard-setup.md)

@@ -3,6 +3,7 @@
 !.env.example
 .venv/
 .verify-deps/
+.local/
 __pycache__/
 .pytest_cache/
 *.py[cod]
