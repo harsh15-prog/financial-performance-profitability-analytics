@@ -1,7 +1,9 @@
 """Streamlit dashboard for Asterfield Business Services."""
 
 import os
+import sys
 from datetime import timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -9,6 +11,10 @@ import plotly.express as px
 import psycopg2
 import streamlit as st
 from dotenv import load_dotenv
+
+# Streamlit Community Cloud adds the entry script's directory to sys.path.
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dashboard.data import Filters, options, query, reader, recent_rejections, recent_runs, refresh_status
 from reports.finance import PERIODS, build_report
