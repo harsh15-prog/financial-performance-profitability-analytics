@@ -1,12 +1,12 @@
 # Finance project status
 
-The verified Google Sheets finance source is connected to a local PostgreSQL preview. The eight-page Streamlit dashboard and Excel reports are ready for local review.
+The private Google Sheets finance source feeds Supabase PostgreSQL. The public eight-page Streamlit dashboard displays simulated management data and offers Excel downloads. [Open the live dashboard](https://asterfield-finance-analytics.streamlit.app/)
 
 ## Completed
 
 - Documented the eleven workbook tabs, field types, relationships, controlled values and source validation rules.
 - Added the detailed ER diagram, executable PostgreSQL migration, deterministic 26-row fixture and SQL verification checks.
-- Verified all 11 tables and 26 fixture rows in a temporary PGlite instance running PostgreSQL 19. The tests verified January profit and loss totals, February aging totals, and rejection of five invalid writes. Hosted Supabase verification is pending.
+- Verified all 11 tables and 26 fixture rows in a temporary PGlite instance running PostgreSQL 19. The tests verified January profit and loss totals, February aging totals, and rejection of five invalid writes.
 - Implemented the seeded historical and daily simulator, workbook setup, replay-safe append batches and manual and scheduled GitHub Actions configuration.
 - Passed four local simulator tests. An October dry run generated 394 source rows, including 30 revenue and 15 expense lines. Loaded all 394 generated rows into temporary PostgreSQL and verified that invoice and bill totals matched their lines.
 - Created the eleven source tabs and the simulation ledger in a private Google Sheet. Read back all 394 sample rows and matched their cell values to the seed. A repeated seed wrote zero batches and left four unique ledger entries.
@@ -19,11 +19,5 @@ The verified Google Sheets finance source is connected to a local PostgreSQL pre
 - Generated daily, weekly and monthly Excel snapshots. Verified their selected-period totals against SQL and checked all report tabs and the summary chart. [KPI definitions and findings](docs/finance-analysis.md)
 - Prepared the GitHub release README and screenshot, managed database role grants, Streamlit deployment instructions and Excel report artifacts in the refresh workflow. Tested the migrations and access grants against a fresh local PostgreSQL runtime. [Release instructions](docs/release.md)
 
-## Pending
-
-- Public deployment, hosted database verification, scheduled refresh and scheduled report delivery are pending.
-- Finish release checks, final screenshots and handover before starting Project 2.
-
-## Next step
-
-Connect the GitHub and hosted PostgreSQL accounts to finish the approved release. Configure Streamlit, then verify the hosted app and scheduled refresh. [Release instructions](docs/release.md)
+- Deployed the dashboard to Streamlit Community Cloud with a read-only Supabase database account. Verified the public executive KPIs and downloaded the monthly Excel report.
+- Verified the [hosted ETL and Excel report build](https://github.com/harsh15-prog/financial-performance-profitability-analytics/actions/runs/48490343073) and the [hosted daily simulator](https://github.com/harsh15-prog/financial-performance-profitability-analytics/actions/runs/48490574460) by manual dispatch. Enabled their daily schedules. The first scheduled runs are pending.

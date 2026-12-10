@@ -2,7 +2,7 @@
 
 A portfolio project following financial operations at Asterfield Business Services, a simulated company. The project uses Google Sheets as the source and PostgreSQL as the basis for profitability, budget and cash exposure reporting.
 
-The project includes an eight-page Streamlit dashboard and daily, weekly and monthly Excel reports. [Run the dashboard](docs/dashboard-setup.md) · [KPI definitions and findings](docs/finance-analysis.md) · [Deploy the project](docs/release.md)
+The project includes an eight-page Streamlit dashboard and daily, weekly and monthly Excel reports. [Open the live dashboard](https://asterfield-finance-analytics.streamlit.app/) · [Run locally](docs/dashboard-setup.md) · [KPI definitions and findings](docs/finance-analysis.md) · [Deploy the project](docs/release.md)
 
 ![Executive Overview of the Asterfield Finance portfolio dashboard](docs/images/dashboard-preview.png)
 
